@@ -175,3 +175,106 @@ export const MyButton = (props: IButtonProps) => {
 
 ---
 [CÓDIGO COMPLETO](https://github.com/vilarinhojoaope/Controle-de-Estado-com-React-Native.git)
+
+---
+
+# Outro exemplo - Alternando visibilidade (Show / Hide)
+
+## Resumo
+
+Neste exemplo, vamos:
+
+* Criar um estado booleano (`true/false`)
+* Alternar o valor ao clicar
+* Exibir textos diferentes com base no estado
+* Entender renderização condicional no React Native
+
+---
+
+## 1. Criando o estado
+
+```tsx
+const [hide, setHide] = useState(false);
+```
+
+* `false` → estado inicial
+* `hide` controla o que será exibido
+
+---
+
+## 2. Renderização condicional
+
+```tsx
+{hide ? <Text>Showed</Text> : <Text>Hided</Text>}
+```
+
+* Se `hide === true` → mostra `"Showed"`
+* Se `hide === false` → mostra `"Hided"`
+
+---
+
+## 3. Alternando o estado
+
+```tsx
+onPress={() => setHide(!hide)}
+```
+
+* `!hide` inverte o valor
+* `true → false`
+* `false → true`
+
+---
+
+## 4. Código completo
+
+```tsx
+import { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export default function App() {
+
+  const [hide, setHide] = useState(false);
+
+  return (
+    <SafeAreaView style={styles.container}>
+
+      {hide ? <Text>Showed</Text> : <Text>Hided</Text>}
+
+      <TouchableOpacity onPress={() => setHide(!hide)}>
+        <Text>toggle</Text>
+      </TouchableOpacity>
+
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: "center",
+    justifyContent: "center",
+    flex: 1,
+  }
+});
+```
+
+---
+
+## Conceito importante
+
+> React renderiza elementos diferentes com base no estado
+
+Isso é chamado de:
+
+**renderização condicional**
+
+---
+
+## Resumo direto
+
+* `useState(false)` → cria estado booleano
+* `!estado` → alterna valor
+* operador `? :` → decide o que renderizar
+
+---
+
