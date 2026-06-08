@@ -174,4 +174,4 @@ export const MyButton = (props: IButtonProps) => {
 * o botão muda visualmente com base no estado
 
 ---
-[CÓDIGO COMPLETO]([https://github.com/usuario/repositorio](https://github.com/vilarinhojoaope/Controle-de-Estado-com-React-Native.git))
+[CÓDIGO COMPLETO](https://github.com/usuario/repositorio](https://github.com/vilarinhojoaope/Controle-de-Estado-com-React-Native.git))
