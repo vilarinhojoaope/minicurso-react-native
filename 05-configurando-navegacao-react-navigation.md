@@ -1,146 +1,181 @@
-# Configuração do React Navigation (Expo)
+# React Native Navigation App
 
-Este guia mostra como instalar e configurar o React Navigation com Bottom Tabs em um projeto React Native usando Expo.
-
----
-
-## Referências
-
-* Documentação oficial: https://reactnavigation.org
-* Aula de apoio: https://www.youtube.com/watch?v=537gG65zVus&list=PL29TaWXah3ibI0ewWkI7xMI952wHEaFTK&index=16
+Aplicativo React Native com navegacao em abas e tela de objetivos inicial.
 
 ---
 
-## Instalação das Dependências
+## Dependencias
 
-### 1. Instalar o núcleo do React Navigation
+### Instalacao
 
 ```bash
 npm install @react-navigation/native
-```
-
-### 2. Instalar dependências obrigatórias do Expo
-
-```bash
-npx expo install react-native-screens react-native-safe-area-context
-```
-
----
-
-## Bottom Tab Navigation
-
-### 3. Instalar navegação por abas
-
-```bash
 npm install @react-navigation/bottom-tabs
-npm install @react-navigation/elements
+npm install @react-navigation/native-stack
+npm install react-native-screens react-native-safe-area-context
 ```
+
+### Dependencias utilizadas
+
+| Pacote | Funcao |
+|---|---|
+| `@react-navigation/native` | Nucleo da navegacao |
+| `@react-navigation/bottom-tabs` | Navegacao em abas inferiores |
+| `@react-navigation/native-stack` | Navegacao em pilha (Stack) |
+| `react-native-screens` | Otimizacao de telas nativas |
+| `react-native-safe-area-context` | Respeito as areas seguras do dispositivo |
 
 ---
 
-## Estrutura do Projeto
-
-Após a instalação, organize o projeto da seguinte forma:
+## Estrutura de arquivos
 
 ```
 src/
- ├── screens/
- │    ├── Home.tsx
- │    ├── Profile.tsx
- │    └── Settings.tsx
- │
- └── Routes.tsx
+├── screens/
+│   ├── Goals.tsx       # Tela inicial de selecao de objetivos (sem tab bar)
+│   ├── Home.tsx        # Tela principal
+│   └── Detail.tsx      # Tela de detalhes
+├── Routes.tsx          # Configuracao de rotas (Stack + Tabs)
+└── App.tsx             # Ponto de entrada
 ```
 
 ---
 
-## Passos de Configuração
-
-### 1. Criar a pasta `screens`
-
-Crie a pasta onde ficarão as telas da aplicação:
+## Arquitetura de navegacao
 
 ```
-src/screens
+Stack Navigator
+├── Goals (tela inicial, sem barra de navegacao)
+└── Main
+    └── Tab Navigator
+        ├── home
+        └── detail
 ```
+
+O Stack Navigator envolve o Tab Navigator para que a tela `Goals` seja exibida sem a barra de abas. Apos o usuario avancar, `navigation.replace("Main")` substitui a tela na pilha, impedindo o retorno para `Goals` ao pressionar voltar.
 
 ---
 
-### 2. Criar arquivos de telas
+## Criacao dos arquivos
 
-Exemplo simples:
+### Routes.tsx
 
 ```tsx
-// Home.tsx
-import { View, Text } from 'react-native';
-
-export default function Home() {
-  return (
-    <View>
-      <Text>Home Screen</Text>
-    </View>
-  );
-}
-```
-
----
-
-### 3. Criar arquivo de rotas
-
-Crie o arquivo:
-
-```
-src/Routes.tsx
-```
-
-Exemplo básico com Bottom Tabs:
-
-```tsx
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import Home from './screens/Home';
-import Profile from './screens/Profile';
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { NavigationContainer } from "@react-navigation/native";
+import { HomePage } from "./screens/Home";
+import { DetailPage } from "./screens/Detail";
+import { GoalsScreen } from "./screens/Goals";
 
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
-export default function Routes() {
-  return (
-    <Tab.Navigator>
-      <Tab.Screen name="Home" component={Home} />
-      <Tab.Screen name="Profile" component={Profile} />
-    </Tab.Navigator>
-  );
-}
+const MainTabs = () => {
+    return (
+        <Tab.Navigator>
+            <Tab.Screen name="home" component={HomePage} />
+            <Tab.Screen name="detail" component={DetailPage} />
+        </Tab.Navigator>
+    );
+};
+
+export const AppRoutes = () => {
+    return (
+        <NavigationContainer>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="Goals" component={GoalsScreen} />
+                <Stack.Screen name="Main" component={MainTabs} />
+            </Stack.Navigator>
+        </NavigationContainer>
+    );
+};
 ```
 
----
-
-### 4. Integrar no App.tsx
-
-No arquivo principal:
+### screens/Goals.tsx
 
 ```tsx
-import { NavigationContainer } from '@react-navigation/native';
-import Routes from './src/Routes';
+import { View, Text, StyleSheet, Button } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
+
+export const GoalsScreen = () => {
+    const navigation = useNavigation<any>();
+
+    return (
+        <SafeAreaView>
+            <Text>Goals Screen</Text>
+            <Button
+                title="Avancar"
+                onPress={() => navigation.replace("Main")}
+            />
+        </SafeAreaView>
+    );
+};
+```
+
+### screens/Home.tsx
+
+```tsx
+import { Text, View, StyleSheet } from "react-native";
+
+export const HomePage = () => {
+    return (
+        <View style={styles.container}>
+            <Text>Home</Text>
+        </View>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+});
+```
+
+### screens/Detail.tsx
+
+```tsx
+import { Text, StyleSheet, View } from "react-native";
+
+export const DetailPage = () => {
+    return (
+        <View style={styles.container}>
+            <Text>Details</Text>
+        </View>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+});
+```
+
+### App.tsx
+
+```tsx
+import { AppRoutes } from "./Routes";
 
 export default function App() {
-  return (
-    <NavigationContainer>
-      <Routes />
-    </NavigationContainer>
-  );
+    return <AppRoutes />;
 }
 ```
 
 ---
 
-## Conclusão
+## Fluxo de navegacao
 
-* React Navigation instalado corretamente
-* Navegação por abas funcionando
-* Estrutura de projeto organizada
-* App pronto para escalar com múltiplas telas
-
----
+1. O app inicia na tela `Goals`
+2. O usuario pressiona "Avancar"
+3. `navigation.replace("Main")` navega para o Tab Navigator
+4. A tela `Goals` e removida da pilha — o usuario nao consegue retornar a ela
 
 ## Dica
 
@@ -152,11 +187,4 @@ npx expo start -c
 
 ---
 
-## Próximos passos
-
-* Adicionar ícones nas tabs
-* Criar navegação stack (pilha)
-* Integrar navegação com estado global
-
----
 [CÓDIGO COMPLETO] (https://github.com/vilarinhojoaope/configuracao-base-de-navega-o-react-native.git)
